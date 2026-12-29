@@ -1,4 +1,4 @@
-let focusMinutes = 25;
+const focusMinutes = 25;
 
 const timerElement = document.querySelector("#timer");
 timerElement.textContent = `${focusMinutes}:00`;
