@@ -15,10 +15,10 @@ function formatTime(totalSeconds) {
 
 function getStage(progress) {
   if (progress < 0.25) return 'seed';
-  else if (progress < 0.5) return 'sprout';
-  else if (progress < 0.75) return 'leaves';
-  else if (progress < 1) return 'bud';
-  else return 'flower';
+  if (progress < 0.5) return 'sprout';
+  if (progress < 0.75) return 'leaves';
+  if (progress < 1) return 'bud';
+  return 'flower';
 }
 
 const timerElement = document.querySelector('#timer');
