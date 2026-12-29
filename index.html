@@ -7,13 +7,16 @@
     <meta name="description" content="A focus timer that grows a plant while you study." />
     <link rel="stylesheet" href="css/style.css" />
     <script type="module" src="js/main.js"></script>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
   </head>
 
   <body>
     <header class="header">Knopp</header>
 
     <main class="focus">
-      <div class="plant" role="img" aria-label="A small seedling">🌱</div>
+      <div class="plant">
+        <img src="assets/seed.png" alt="A seed in the soil" class="plant-image" id="plant-image" width="240" height="240">
+      </div>
       <h1 class="timer" id="timer">--:--</h1>
       <p class="message" id="message"></p>
       <button class="button" id="start-button" type="button">Start</button>

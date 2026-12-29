@@ -48,7 +48,7 @@ function startSession() {
   state = 'growing';
   remainingSeconds = focusMinutes * 60;
   timerId = setInterval(tick, 1000);
-  render()
+  render();
 }
 
 function finishSession() {
