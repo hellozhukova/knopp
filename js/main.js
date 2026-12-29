@@ -1,4 +1,4 @@
-const focusMinutes = 0.1;
+const focusMinutes = 25;
 let remainingSeconds = focusMinutes * 60;
 let timerId;
 
