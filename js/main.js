@@ -1,6 +1,7 @@
 const focusMinutes = 25;
 let remainingSeconds = focusMinutes * 60;
 let timerId;
+let state = 'idle';
 
 function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -13,16 +14,30 @@ function formatTime(totalSeconds) {
 }
 
 const timerElement = document.querySelector('#timer');
-timerElement.textContent = formatTime(remainingSeconds);
 
 const messageElement = document.querySelector('#message');
-messageElement.textContent = `Focus for ${focusMinutes} minutes and your plant will grow`;
 
 const startButton = document.querySelector('#start-button');
+const giveUpButton = document.querySelector('#give-up-button');
+
+function render() {
+  timerElement.textContent = formatTime(remainingSeconds);
+
+  if (state === 'idle') {
+    messageElement.textContent = `Focus for ${focusMinutes} minutes and your plant will grow`;
+  } else if (state === 'growing') {
+    messageElement.textContent = 'Stay focused. Your plant is growing';
+  } else {
+    messageElement.textContent = 'Well done! Your plant has grown';
+  }
+
+  startButton.hidden = state === 'growing';
+  giveUpButton.hidden = state !== 'growing';
+}
 
 function tick() {
   remainingSeconds = remainingSeconds - 1;
-  timerElement.textContent = formatTime(remainingSeconds);
+  render();
 
   if (remainingSeconds === 0) {
     finishSession();
@@ -30,17 +45,26 @@ function tick() {
 }
 
 function startSession() {
-  startButton.disabled = true;
+  state = 'growing';
   remainingSeconds = focusMinutes * 60;
-  timerElement.textContent = formatTime(remainingSeconds);
-  messageElement.textContent = 'Stay focused. Your plant is growing';
   timerId = setInterval(tick, 1000);
+  render()
 }
 
 function finishSession() {
   clearInterval(timerId);
-  messageElement.textContent = 'Well done! Your plant has grown';
-  startButton.disabled = false;
+  state = 'done';
+  render();
+}
+
+function giveUp() {
+  clearInterval(timerId);
+  state = 'idle';
+  remainingSeconds = focusMinutes * 60;
+  render();
 }
 
 startButton.addEventListener('click', startSession);
+giveUpButton.addEventListener('click', giveUp);
+
+render();
