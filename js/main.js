@@ -1,4 +1,5 @@
 const focusMinutes = 25;
+let remainingSeconds = focusMinutes * 60;
 
 function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -11,7 +12,21 @@ function formatTime(totalSeconds) {
 }
 
 const timerElement = document.querySelector("#timer");
-timerElement.textContent = formatTime(focusMinutes * 60);
+timerElement.textContent = formatTime(remainingSeconds);
 
 const messageElement = document.querySelector("#message");
 messageElement.textContent = `Focus for ${focusMinutes} minutes and your plant will grow`;
+
+const startButton = document.querySelector("#start-button");
+
+function tick() {
+  remainingSeconds = remainingSeconds - 1;
+  timerElement.textContent = formatTime(remainingSeconds);
+}
+
+function startSession() {
+  startButton.disabled = true;
+  setInterval(tick, 1000);
+}
+
+startButton.addEventListener("click", startSession);

@@ -74,3 +74,8 @@ body {
   outline: 3px solid var(--color-text);
   outline-offset: 4px;
 }
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
