@@ -22,14 +22,20 @@ function getStage(progress) {
 }
 
 const timerElement = document.querySelector('#timer');
-
 const messageElement = document.querySelector('#message');
-
 const startButton = document.querySelector('#start-button');
 const giveUpButton = document.querySelector('#give-up-button');
+const plantElement = document.querySelector('#plant-image');
 
 function render() {
   timerElement.textContent = formatTime(remainingSeconds);
+
+  const sessionSeconds = focusMinutes * 60;
+  const progress = (sessionSeconds - remainingSeconds) / sessionSeconds;
+
+  const stage = getStage(progress);
+  plantElement.src = `assets/${stage}.png`;
+  plantElement.alt = `Plant growth stage: ${stage}`;
 
   if (state === 'idle') {
     messageElement.textContent = `Focus for ${focusMinutes} minutes and your plant will grow`;
