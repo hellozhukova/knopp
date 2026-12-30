@@ -1,7 +1,12 @@
 const focusMinutes = 0.1;
+const collectMinutes = 0.2; // True value: 10
+
 let remainingSeconds = focusMinutes * 60;
 let timerId;
 let endTime;
+let collectDeadline;
+let collectSeconds;
+
 let state = 'idle';
 let collectedCount = 0;
 
@@ -37,7 +42,11 @@ const collectButton = document.querySelector('#collect-button');
 const counterElement = document.querySelector('#counter');
 
 function render() {
-  timerElement.textContent = formatTime(remainingSeconds);
+  if (state === 'ready') {
+    timerElement.textContent = formatTime(collectSeconds);
+  } else {
+    timerElement.textContent = formatTime(remainingSeconds);
+  }
   counterElement.textContent = `Collected: ${collectedCount}`;
 
   const sessionSeconds = focusMinutes * 60;
@@ -85,24 +94,34 @@ function startSession() {
 function finishSession() {
   clearInterval(timerId);
   state = 'ready';
-  render();
+  collectDeadline = endTime + collectMinutes * 60 * 1000;
+  timerId = setInterval(checkFlower, 1000);
+  checkFlower();
 }
 
-function giveUp() {
+function checkFlower() {
+  collectSeconds = getSecondsLeft(collectDeadline, Date.now());
+  render();
+  if (collectSeconds === 0) wiltPlant();
+}
+
+function wiltPlant() {
   clearInterval(timerId);
   state = 'wilted';
   render();
 }
 
 function collectFlower() {
+  clearInterval(timerId);
   collectedCount += 1;
   state = 'collected';
-  remainingSeconds = focusMinutes * 60;
+  remainingSeconds = foc
+  usMinutes * 60;
   render();
 }
 
 startButton.addEventListener('click', startSession);
-giveUpButton.addEventListener('click', giveUp);
+giveUpButton.addEventListener('click', wiltPlant);
 collectButton.addEventListener('click', collectFlower);
 
 render();
