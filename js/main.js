@@ -8,7 +8,7 @@ let collectDeadline;
 let collectSeconds;
 
 let state = 'idle';
-let collectedCount = 0;
+const sessions = [];
 
 function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -33,6 +33,24 @@ function getSecondsLeft(end, now) {
   return Math.max(0, seconds);
 }
 
+function addSession(result) {
+  sessions.push({
+    date: Date.now(),
+    plant: 'sunflower',
+    minutes: focusMinutes,
+    result: result,
+  });
+}
+
+function countSessions(result) {
+  let count = 0;
+  for (const session of sessions) {
+    if (session.result === result) count += 1;
+  }
+
+  return count;
+}
+
 const timerElement = document.querySelector('#timer');
 const messageElement = document.querySelector('#message');
 const startButton = document.querySelector('#start-button');
@@ -47,7 +65,7 @@ function render() {
   } else {
     timerElement.textContent = formatTime(remainingSeconds);
   }
-  counterElement.textContent = `Collected: ${collectedCount}`;
+  counterElement.textContent = `Collected: ${countSessions('collected')}`;
 
   const sessionSeconds = focusMinutes * 60;
   const progress = (sessionSeconds - remainingSeconds) / sessionSeconds;
@@ -108,12 +126,13 @@ function checkFlower() {
 function wiltPlant() {
   clearInterval(timerId);
   state = 'wilted';
+  addSession('wilted');
   render();
 }
 
 function collectFlower() {
   clearInterval(timerId);
-  collectedCount += 1;
+  addSession('collected');
   state = 'collected';
   remainingSeconds = focusMinutes * 60;
   render();
