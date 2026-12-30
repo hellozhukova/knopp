@@ -1,4 +1,4 @@
-const focusMinutes = 25;
+const focusMinutes = 0.1;
 let remainingSeconds = focusMinutes * 60;
 let timerId;
 let state = 'idle';
@@ -33,7 +33,8 @@ function render() {
   const sessionSeconds = focusMinutes * 60;
   const progress = (sessionSeconds - remainingSeconds) / sessionSeconds;
 
-  const stage = getStage(progress);
+  let stage = getStage(progress);
+  if (state === 'wilted') stage = 'wilted';
   plantElement.src = `assets/${stage}.png`;
   plantElement.alt = `Plant growth stage: ${stage}`;
 
@@ -41,6 +42,8 @@ function render() {
     messageElement.textContent = `Focus for ${focusMinutes} minutes and your plant will grow`;
   } else if (state === 'growing') {
     messageElement.textContent = 'Stay focused. Your plant is growing';
+  } else if (state === 'wilted') {
+    messageElement.textContent = 'Your plant has wilted. Plant a new seed and try again';
   } else {
     messageElement.textContent = 'Well done! Your plant has grown';
   }
@@ -73,8 +76,7 @@ function finishSession() {
 
 function giveUp() {
   clearInterval(timerId);
-  state = 'idle';
-  remainingSeconds = focusMinutes * 60;
+  state = 'wilted';
   render();
 }
 
