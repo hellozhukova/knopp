@@ -1,5 +1,6 @@
 const focusMinutes = 0.1;
 const collectMinutes = 0.2; // True value: 10
+const storageKey = 'knopp-sessions';
 
 let remainingSeconds = focusMinutes * 60;
 let timerId;
@@ -8,7 +9,7 @@ let collectDeadline;
 let collectSeconds;
 
 let state = 'idle';
-const sessions = [];
+const sessions = loadSessions();
 
 function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -33,6 +34,24 @@ function getSecondsLeft(end, now) {
   return Math.max(0, seconds);
 }
 
+function loadSessions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) return saved;
+  } catch {
+    console.warn('Could not load sessions', error);
+  }
+  return [];
+}
+
+function saveSessions() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(sessions));
+  } catch {
+    console.warn('Could not save sessions', error);
+  }
+}
+
 function addSession(result) {
   sessions.push({
     date: Date.now(),
@@ -40,6 +59,7 @@ function addSession(result) {
     minutes: focusMinutes,
     result: result,
   });
+  saveSessions();
 }
 
 function countSessions(result) {
