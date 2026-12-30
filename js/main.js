@@ -115,8 +115,7 @@ function collectFlower() {
   clearInterval(timerId);
   collectedCount += 1;
   state = 'collected';
-  remainingSeconds = foc
-  usMinutes * 60;
+  remainingSeconds = focusMinutes * 60;
   render();
 }
 
