@@ -1,8 +1,9 @@
-const focusMinutes = 25;
+const focusMinutes = 0.1;
 let remainingSeconds = focusMinutes * 60;
 let timerId;
 let endTime;
 let state = 'idle';
+let collectedCount = 0;
 
 function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -32,9 +33,12 @@ const messageElement = document.querySelector('#message');
 const startButton = document.querySelector('#start-button');
 const giveUpButton = document.querySelector('#give-up-button');
 const plantElement = document.querySelector('#plant-image');
+const collectButton = document.querySelector('#collect-button');
+const counterElement = document.querySelector('#counter');
 
 function render() {
   timerElement.textContent = formatTime(remainingSeconds);
+  counterElement.textContent = `Collected: ${collectedCount}`;
 
   const sessionSeconds = focusMinutes * 60;
   const progress = (sessionSeconds - remainingSeconds) / sessionSeconds;
@@ -50,12 +54,15 @@ function render() {
     messageElement.textContent = 'Stay focused. Your plant is growing';
   } else if (state === 'wilted') {
     messageElement.textContent = 'Your plant has wilted. Plant a new seed and try again';
+  } else if (state === 'ready') {
+    messageElement.textContent = 'Well done! Your flower is ready to collect';
   } else {
-    messageElement.textContent = 'Well done! Your plant has grown';
+    messageElement.textContent = 'Flower collected. Plant a new seed when you are ready';
   }
 
-  startButton.hidden = state === 'growing';
+  startButton.hidden = state === 'growing' || state === 'ready';
   giveUpButton.hidden = state !== 'growing';
+  collectButton.hidden = state !== 'ready';
 }
 
 function tick() {
@@ -77,7 +84,7 @@ function startSession() {
 
 function finishSession() {
   clearInterval(timerId);
-  state = 'done';
+  state = 'ready';
   render();
 }
 
@@ -87,7 +94,15 @@ function giveUp() {
   render();
 }
 
+function collectFlower() {
+  collectedCount += 1;
+  state = 'collected';
+  remainingSeconds = focusMinutes * 60;
+  render();
+}
+
 startButton.addEventListener('click', startSession);
 giveUpButton.addEventListener('click', giveUp);
+collectButton.addEventListener('click', collectFlower);
 
 render();
