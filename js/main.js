@@ -1,6 +1,7 @@
-const focusMinutes = 0.1;
+const focusMinutes = 25;
 let remainingSeconds = focusMinutes * 60;
 let timerId;
+let endTime;
 let state = 'idle';
 
 function formatTime(totalSeconds) {
@@ -19,6 +20,11 @@ function getStage(progress) {
   if (progress < 0.75) return 'leaves';
   if (progress < 1) return 'bud';
   return 'flower';
+}
+
+function getSecondsLeft(end, now) {
+  const seconds = Math.ceil((end - now) / 1000);
+  return Math.max(0, seconds);
 }
 
 const timerElement = document.querySelector('#timer');
@@ -53,7 +59,7 @@ function render() {
 }
 
 function tick() {
-  remainingSeconds = remainingSeconds - 1;
+  remainingSeconds = getSecondsLeft(endTime, Date.now());
   render();
 
   if (remainingSeconds === 0) {
@@ -64,6 +70,7 @@ function tick() {
 function startSession() {
   state = 'growing';
   remainingSeconds = focusMinutes * 60;
+  endTime = Date.now() + remainingSeconds * 1000;
   timerId = setInterval(tick, 1000);
   render();
 }
