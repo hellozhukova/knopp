@@ -38,7 +38,7 @@ function loadSessions() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (Array.isArray(saved)) return saved;
-  } catch {
+  } catch (error) {
     console.warn('Could not load sessions', error);
   }
   return [];
@@ -47,7 +47,7 @@ function loadSessions() {
 function saveSessions() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(sessions));
-  } catch {
+  } catch (error) {
     console.warn('Could not save sessions', error);
   }
 }
