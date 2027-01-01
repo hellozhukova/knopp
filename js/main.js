@@ -9,6 +9,7 @@ let collectDeadline;
 let collectSeconds;
 
 let state = 'idle';
+let view = 'timer';
 const sessions = loadSessions();
 
 function formatTime(totalSeconds) {
@@ -32,6 +33,25 @@ function getStage(progress) {
 function getSecondsLeft(end, now) {
   const seconds = Math.ceil((end - now) / 1000);
   return Math.max(0, seconds);
+}
+
+function getDayStart(now) {
+  const date = new Date(now);
+  date.setHours(0, 0, 0, 0);
+  return date.getTime();
+}
+
+function getWeekStart(now) {
+  const date = new Date(getDayStart(now));
+  const daysSincMonday = (date. getDay() + 6) % 7;
+  date.setDate(date.getDate() - daysSincMonday);
+  return date. getTime();
+}
+
+function getMonthStart(now) {
+  const date = new Date(getDayStart(now));
+  date.setDate(1);
+  return date. getTime();
 }
 
 function loadSessions() {
@@ -62,22 +82,61 @@ function addSession(result) {
   saveSessions();
 }
 
-function countSessions(result) {
+function countSessions(result, start) {
   let count = 0;
   for (const session of sessions) {
-    if (session.result === result) count += 1;
+    if (session.result === result && session.date >= start) count += 1;
   }
-
   return count;
 }
 
 const timerElement = document.querySelector('#timer');
 const messageElement = document.querySelector('#message');
+
 const startButton = document.querySelector('#start-button');
 const giveUpButton = document.querySelector('#give-up-button');
-const plantElement = document.querySelector('#plant-image');
 const collectButton = document.querySelector('#collect-button');
-const counterElement = document.querySelector('#counter');
+
+const plantElement = document.querySelector('#plant-image');
+
+const todayElement = document.querySelector('#stats-today');
+const weekElement = document.querySelector('#stats-week');
+const monthElement = document.querySelector('#stats-month');
+const totalElement = document.querySelector('#stats-total');
+
+const timerView = document.querySelector('#timer-view');
+const statsView = document.querySelector('#stats-view');
+const viewButton = document.querySelector('#view-button');
+
+function renderStats() {
+  const now = Date.now();
+
+  todayElement.textContent = countSessions('collected', getDayStart(now));
+  weekElement.textContent = countSessions('collected', getWeekStart(now));
+  monthElement.textContent = countSessions('collected', getMonthStart(now));
+  totalElement.textContent = countSessions('collected', 0);
+}
+
+function renderView() {
+  timerView.hidden = view !== 'timer';
+  statsView.hidden = view !== 'stats';
+
+  if (view === 'timer') {
+    viewButton.textContent = 'Statistics';
+  } else {
+    viewButton.textContent = 'Timer';
+  }
+}
+
+function switchView() {
+  if (view === 'timer') {
+    view = 'stats';
+  } else {
+    view = 'timer';
+  }
+
+  render();
+}
 
 function render() {
   if (state === 'ready') {
@@ -85,7 +144,6 @@ function render() {
   } else {
     timerElement.textContent = formatTime(remainingSeconds);
   }
-  counterElement.textContent = `Collected: ${countSessions('collected')}`;
 
   const sessionSeconds = focusMinutes * 60;
   const progress = (sessionSeconds - remainingSeconds) / sessionSeconds;
@@ -110,6 +168,9 @@ function render() {
   startButton.hidden = state === 'growing' || state === 'ready';
   giveUpButton.hidden = state !== 'growing';
   collectButton.hidden = state !== 'ready';
+
+  renderStats();
+  renderView();
 }
 
 function tick() {
@@ -132,6 +193,7 @@ function startSession() {
 function finishSession() {
   clearInterval(timerId);
   state = 'ready';
+  view = 'timer';
   collectDeadline = endTime + collectMinutes * 60 * 1000;
   timerId = setInterval(checkFlower, 1000);
   checkFlower();
@@ -161,5 +223,8 @@ function collectFlower() {
 startButton.addEventListener('click', startSession);
 giveUpButton.addEventListener('click', wiltPlant);
 collectButton.addEventListener('click', collectFlower);
+viewButton.addEventListener('click', switchView);
+
+window.addEventListener('focus', render);
 
 render();

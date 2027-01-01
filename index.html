@@ -13,18 +13,42 @@
   <body>
     <header class="header">
       <span>Knopp</span>
-      <span class="counter" id="counter"></span>
+      <button class="view-button" id="view-button" type="button">Statistics</button>
     </header>
 
-    <main class="focus">
-      <div class="plant">
-        <img src="assets/seed.png" alt="A seed in the soil" class="plant-image" id="plant-image" width="240" height="240">
-      </div>
-      <h1 class="timer" id="timer">--:--</h1>
-      <p class="message" id="message"></p>
-      <button class="button" id="start-button" type="button">Start</button>
-      <button class="button button--secondary" id="give-up-button" type="button" hidden>Give up</button>
-      <button class="button" id="collect-button" type="button" hidden>Collect</button>
+    <main>
+      <section class="focus" id="timer-view">
+        <div class="plant">
+          <img src="assets/seed.png" alt="A seed in the soil" class="plant-image" id="plant-image" width="240" height="240">
+        </div>
+        <h1 class="timer" id="timer">--:--</h1>
+        <p class="message" id="message"></p>
+        <button class="button" id="start-button" type="button">Start</button>
+        <button class="button button--secondary" id="give-up-button" type="button" hidden>Give up</button>
+        <button class="button" id="collect-button" type="button" hidden>Collect</button>
+      </section>
+
+      <section class="stats" id="stats-view" hidden>
+        <h2 class="stats-title">Collected flowers</h2>
+        <dl class="stats-list">
+          <div class="stats-item">
+            <dt>Today</dt>
+            <dd id="stats-today">0</dd>
+          </div>
+          <div class="stats-item">
+            <dt>This week</dt>
+            <dd id="stats-week">0</dd>
+          </div>
+          <div class="stats-item">
+            <dt>This month</dt>
+            <dd id="stats-month">0</dd>
+          </div>
+          <div class="stats-item">
+            <dt>All time</dt>
+            <dd id="stats-total">0</dd>
+          </div>
+        </dl>
+      </section>
     </main>
   </body>
 </html>
