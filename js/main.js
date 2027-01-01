@@ -43,15 +43,15 @@ function getDayStart(now) {
 
 function getWeekStart(now) {
   const date = new Date(getDayStart(now));
-  const daysSincMonday = (date. getDay() + 6) % 7;
-  date.setDate(date.getDate() - daysSincMonday);
-  return date. getTime();
+  const daysSinceMonday = (date. getDay() + 6) % 7;
+  date.setDate(date.getDate() - daysSinceMonday);
+  return date.getTime();
 }
 
 function getMonthStart(now) {
   const date = new Date(getDayStart(now));
   date.setDate(1);
-  return date. getTime();
+  return date.getTime();
 }
 
 function loadSessions() {
