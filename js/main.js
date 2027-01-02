@@ -1,6 +1,9 @@
+const { act } = require('react');
+
 const focusMinutes = 0.1;
 const collectMinutes = 0.2; // True value: 10
 const storageKey = 'knopp-sessions';
+const activeKey = 'knopp-active-session';
 
 let remainingSeconds = focusMinutes * 60;
 let timerId;
@@ -70,6 +73,32 @@ function saveSessions() {
   } catch (error) {
     console.warn('Could not save sessions', error);
   }
+}
+
+function saveActiveSession() {
+  try {
+    localStorage.setItem(activeKey, JSON.stringify({ endTime: endTime }));
+  } catch (error) {
+    console.warn('Could not save the active session', error);
+  }
+}
+
+function clearActiveSession() {
+  try {
+    localStorage.removeItem(activeKey);
+  } catch (error) {
+    console.warn('Could not clear the active session', error);
+  }
+}
+
+function loadActiveSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(activeKey));
+    if (saved !== null && typeof saved.endTime === 'number') return saved.endTime;
+  } catch (error) {
+    console.warn('Could now load the active session', error);
+  }
+  return null;
 }
 
 function addSession(result) {
@@ -186,8 +215,19 @@ function startSession() {
   state = 'growing';
   remainingSeconds = focusMinutes * 60;
   endTime = Date.now() + remainingSeconds * 1000;
+  saveActiveSession();
   timerId = setInterval(tick, 1000);
   render();
+}
+
+function resumeSession() {
+  const savedEndTime = loadActiveSession();
+  if (savedEndTime === null) return;
+
+  state = 'growing';
+  endTime = savedEndTime;
+  timerId = setInterval(tock, 1000);
+  tick();
 }
 
 function finishSession() {
@@ -208,12 +248,14 @@ function checkFlower() {
 function wiltPlant() {
   clearInterval(timerId);
   state = 'wilted';
+  clearActiveSession();
   addSession('wilted');
   render();
 }
 
 function collectFlower() {
   clearInterval(timerId);
+  clearActiveSession();
   addSession('collected');
   state = 'collected';
   remainingSeconds = focusMinutes * 60;
@@ -228,3 +270,4 @@ viewButton.addEventListener('click', switchView);
 window.addEventListener('focus', render);
 
 render();
+resumeSession();
