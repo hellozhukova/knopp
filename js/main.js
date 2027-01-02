@@ -1,5 +1,3 @@
-const { act } = require('react');
-
 const focusMinutes = 0.1;
 const collectMinutes = 0.2; // True value: 10
 const storageKey = 'knopp-sessions';
@@ -226,7 +224,7 @@ function resumeSession() {
 
   state = 'growing';
   endTime = savedEndTime;
-  timerId = setInterval(tock, 1000);
+  timerId = setInterval(tick, 1000);
   tick();
 }
 
