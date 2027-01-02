@@ -31,6 +31,10 @@ body {
   font-weight: 700;
 }
 
+.logo {
+  font-size: 20px;
+}
+
 .view-button {
   padding: 8px 0;
   border: 0;
@@ -75,6 +79,7 @@ body {
   font-size: 88px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  font-weight: 700;
 }
 
 .message {
@@ -141,4 +146,25 @@ body {
   font-size: 32px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .focus,
+  .stats {
+    margin-top: 24px;
+  }
+
+  .plant {
+    width: 200px;
+    height: 200px;
+  }
+
+  .timer {
+    margin-top: 24px;
+    font-size: 72px;
+  }
+
+  .button {
+    margin-top: 24px;
+  }
 }

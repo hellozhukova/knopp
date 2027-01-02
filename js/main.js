@@ -165,6 +165,29 @@ function switchView() {
   render();
 }
 
+function getMessage() {
+  if (state === 'growing') return 'Stay focused. Your plant is growing';
+  if (state === 'ready') return 'Well done! Your flower is ready to collect';
+  if (state === 'collected') return 'Flower collected. Plant a new seed when you are ready';
+  if (state === 'wilted') return 'Your plant has wilted. Plant a new seed and try again';
+  return `Focus for ${focusMinutes} minutes and your plant will grow`;
+}
+
+function renderMessage() {
+  const message = getMessage();
+  if (messageElement.textContent !== message) messageElement.textContent = message;
+}
+
+function renderTitle() {
+  if (state === 'growing') {
+    document.title = `${formatTime(remainingSeconds)} | Knopp`;
+  } else if (state === 'ready') {
+    document.title = `${formatTime(collectSeconds)} | Collect your flower`;
+  } else {
+    document.title = 'Knopp';
+  }
+}
+
 function render() {
   if (state === 'ready') {
     timerElement.textContent = formatTime(collectSeconds);
@@ -196,8 +219,8 @@ function render() {
   giveUpButton.hidden = state !== 'growing';
   collectButton.hidden = state !== 'ready';
 
-  renderStats();
-  renderView();
+  renderMessage();
+  renderTitle();
 }
 
 function tick() {
@@ -251,6 +274,11 @@ function wiltPlant() {
   render();
 }
 
+function giveUp() {
+  wiltPlant();
+  startButton.focus();
+}
+
 function collectFlower() {
   clearInterval(timerId);
   clearActiveSession();
@@ -258,10 +286,11 @@ function collectFlower() {
   state = 'collected';
   remainingSeconds = focusMinutes * 60;
   render();
+  startButton.focus();
 }
 
 startButton.addEventListener('click', startSession);
-giveUpButton.addEventListener('click', wiltPlant);
+giveUpButton.addEventListener('click', giveUp);
 collectButton.addEventListener('click', collectFlower);
 viewButton.addEventListener('click', switchView);
 
